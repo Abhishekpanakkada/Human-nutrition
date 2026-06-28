@@ -3,7 +3,11 @@ from typing import Any
 import numpy as np
 import pandas as pd
 
-from app.nutrition.food_filter import clean_foods
+from app.nutrition.food_filter import (
+    InsufficientDietaryFoodsError,
+    clean_foods,
+    filter_by_dietary_preference,
+)
 from app.nutrition.food_loader import load_food_dataset
 from app.nutrition.recommender import (
     CATEGORY_BALANCED,
@@ -54,6 +58,7 @@ def generate_meal_plan(
     protein_target: float,
     carbohydrate_target: float,
     fat_target: float,
+    dietary_preference: str,
 ) -> dict[str, Any]:
     """Generate an optimized meal plan with calculated serving quantities.
 
@@ -61,7 +66,10 @@ def generate_meal_plan(
     and solves serving quantities in grams for each meal. It does not use machine
     learning or fixed serving sizes.
     """
-    dataframe = clean_foods(load_food_dataset())
+    dataframe = filter_by_dietary_preference(
+        clean_foods(load_food_dataset()),
+        dietary_preference=dietary_preference,
+    )
     classified_foods = classify_foods(dataframe)
 
     selected_food_names: set[str] = set()
@@ -142,6 +150,13 @@ def _select_food_candidates(
         for _, row in ranked_fallbacks.head(foods_per_meal - len(selected_rows)).iterrows():
             selected_rows.append(row)
             selected_food_names.add(str(row["Food Name"]))
+
+    if len(selected_rows) < foods_per_meal:
+        raise InsufficientDietaryFoodsError(
+            f"Insufficient foods are available for {meal_name} after applying "
+            "the selected dietary preference. Try a less restrictive dietary "
+            "preference or expand the USDA food dataset."
+        )
 
     return pd.DataFrame(selected_rows)
 

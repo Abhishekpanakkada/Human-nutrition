@@ -10,7 +10,7 @@ class UserInput(BaseModel):
     weight_kg: float = Field(..., gt=0)
     activity_level: Literal["sedentary", "light", "moderate", "active", "very_active"]
     goal: Literal["lose_fat", "maintain", "gain_muscle"]
-    dietary_preference: Literal["vegetarian", "non_vegetarian"]
+    dietary_preference: Literal["vegetarian", "vegan", "non_vegetarian"]
     allergies: list[str] | None = None
     medical_conditions: list[str] | None = None
 

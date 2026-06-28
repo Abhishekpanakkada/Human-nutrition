@@ -33,6 +33,7 @@ def calculate_nutrition_recommendation(user_input: UserInput) -> NutritionRecomm
         protein_target=protein_grams,
         carbohydrate_target=carbohydrates_grams,
         fat_target=fat_grams,
+        dietary_preference=user_input.dietary_preference,
     )
     daily_totals = _format_daily_totals(generated_plan["daily_totals"])
 
