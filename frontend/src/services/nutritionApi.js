@@ -16,6 +16,11 @@ export async function calculateNutrition(payload) {
   return response.data;
 }
 
+export async function calculateAINutritionAdvisor(payload) {
+  const response = await apiClient.post("/nutrition/ai-advisor", payload);
+  return response.data;
+}
+
 export function formatNutritionApiError(error) {
   if (error.response?.data?.detail) {
     const { detail } = error.response.data;

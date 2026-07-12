@@ -55,3 +55,39 @@ class DailyTotals(BaseModel):
     carbohydrates: float = Field(alias="Carbohydrates")
     fat: float = Field(alias="Fat")
     fiber: float = Field(alias="Fiber")
+
+
+class AINutritionAdvisorInput(BaseModel):
+    age: int = Field(..., gt=0)
+    gender: Literal["male", "female"]
+    height_cm: float = Field(..., gt=0)
+    weight_kg: float = Field(..., gt=0)
+    activity_level: Literal["sedentary", "light", "moderate", "very_active"]
+    goal: Literal["weight_loss", "weight_gain", "muscle_gain", "maintenance"]
+    dietary_preference: Literal["vegetarian", "non_vegetarian"]
+
+
+class RecommendedFood(BaseModel):
+    food_name: str
+    calories: float
+    protein: float
+    carbohydrates: float
+    fat: float
+    fiber: float
+    reason: str
+
+
+class AdvisorMealRecommendations(BaseModel):
+    Breakfast: list[RecommendedFood]
+    Lunch: list[RecommendedFood]
+    Dinner: list[RecommendedFood]
+
+
+class AINutritionAdvisorRecommendation(BaseModel):
+    bmi: float
+    bmi_category: str
+    daily_calorie_target: float
+    daily_protein_target: float
+    nutrition_summary: str
+    recommended_foods: list[RecommendedFood]
+    meal_recommendations: AdvisorMealRecommendations
